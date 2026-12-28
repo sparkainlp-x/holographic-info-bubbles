@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Jean-Francois Brisson (Spark AI NLP) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holographic Info Bubbles — synthetic demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #04101f; color: #dff3ff; font-family: system-ui, sans-serif;
+         min-height: 100vh; overflow: hidden; }
+  header { padding: 14px 18px 4px; }
+  h1 { font-size: 20px; font-weight: 650; }
+  p.sub { color: #8fc6e8; font-size: 13px; margin-top: 2px; }
+  #sky { position: relative; height: calc(100vh - 150px); }
+  .bubble { position: absolute; border-radius: 50%; cursor: grab;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; color: #eaf8ff; user-select: none; touch-action: none;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.55),
+      rgba(90,200,255,.28) 42%, rgba(20,90,180,.16) 72%, rgba(0,40,90,.05));
+    border: 1.5px solid rgba(140,220,255,.75);
+    box-shadow: 0 0 26px rgba(70,190,255,.45), inset 0 0 22px rgba(120,220,255,.35); }
+  .bubble b { font-size: 13px; padding: 0 8px; }
+  .bubble span { font-size: 11px; color: #bfe8ff; }
+  .ghost { position:absolute; border-radius:50%; pointer-events:none;
+    border:1px solid rgba(160,230,255,.35); background:rgba(90,200,255,.06); }
+  .lockbtn { padding:8px 12px; border-radius:10px; border:1px solid #2d7fb8;
+    background:#06203c; color:#dff3ff; cursor:pointer; margin:4px 4px 0 0; }
+  .lockbtn.on { background:#1593d6; color:#fff; }
+  .pulse { animation: pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 46px rgba(255,190,80,.9),
+    inset 0 0 26px rgba(255,210,120,.6); border-color: #ffd28a; } }
+  #panel { position: fixed; left: 12px; right: 12px; bottom: 64px; max-width: 560px;
+    margin: auto; background: rgba(6,28,52,.94); border: 1px solid #2d7fb8;
+    border-radius: 16px; padding: 14px 16px; display: none; }
+  #panel h2 { font-size: 16px; margin-bottom: 6px; }
+  #panel li { margin: 6px 0 6px 18px; font-size: 14px; }
+  #panel .next { color: #ffd28a; }
+  #voice { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 560px;
+    margin: auto; display: flex; gap: 8px; }
+  #voice input { flex: 1; padding: 12px; border-radius: 12px; font-size: 16px;
+    border: 1px solid #2d7fb8; background: #06203c; color: #eaf8ff; }
+  #voice button { padding: 12px 16px; border-radius: 12px; border: 0;
+    background: #1593d6; color: white; font-size: 15px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🫧 Holographic Info Bubbles</h1>
+  <p class="sub">Synthetic demo data only. Size = dossiers inside ·
+     pulse = deadline soon · layered ghosts = superposition of candidate states, tap collapses one · private bubbles need identity AND consent · or say a name below.</p>
+</header>
+<div id="sky"></div>
+<div id="panel"></div>
+<form id="voice">
+  <input id="q" placeholder="Say a dossier name… try: Aurora" autocomplete="off">
+  <button type="submit">Pop it up</button>
+</form>
+<script>
+// Synthetic demo data only — invented categories, dossiers, deadlines.
+const CATS = [
+  ["Research", 132, false, [["Aurora notes","ready","Send summary · 5 min"],
+                            ["Orbit draft","draft","Approve exact text · 2 min"]]],
+  ["Funding", 76, true, [["Grant Alpha","waiting your tap","Sign page 2 · 3 min"],
+                          ["Grant Beta","draft","Fill one blank · 4 min"]]],
+  ["Media", 40, false, [["Mascot final","in progress","Pick pose · 1 min"]]],
+  ["Clients", 30, false, [["Shop One","ready","Book demo · 2 min"]]],
+  ["Events", 27, true, [["Spring talk","waiting your tap","Confirm date · 1 min"]]],
+  ["Ideas", 18, false, [["Bubble wall","new","Sketch it · 10 min"]]],
+  ["Health", 2, false, [["Walk plan","ready","Go outside · 20 min"]]],
+  ["Partners", 1, true, [["Partner intro","waiting your tap","Reply yes/no · 1 min"]]],
+  ["Concepts", 1, false, [["Voice rooms","concept","Read one page · 5 min"]]],
+];
+const sky = document.getElementById("sky"), panel = document.getElementById("panel");
+const max = Math.max(...CATS.map(c => c[1]));
+CATS.forEach(([name, count, urgent, items], i) => {
+  const d = 74 + 120 * Math.sqrt(count / max);
+  const el = document.createElement("div");
+  el.className = "bubble" + (urgent ? " pulse" : "");
+  el.style.width = el.style.height = d + "px";
+  el.innerHTML = `<b>${name}</b><span>${count} dossiers</span>`;
+  for (let g = 1; g <= 2; g++) { const gh = document.createElement("div");
+    gh.className = "ghost"; gh.style.width = gh.style.height = d + "px";
+    gh.style.left = (g * 9) + "px"; gh.style.top = (-g * 7) + "px";
+    el.appendChild(gh); }
+  const cols = 3, x = (i % cols) / cols, y = Math.floor(i / cols) / 3;
+  el.style.left = `calc(${x * 100}% + ${14 + (i % 2) * 26}px)`;
+  el.style.top = `calc(${y * 100}% + ${10 + (i % 3) * 14}px)`;
+  el.animate([{ transform: "translateY(0)" }, { transform: "translateY(-12px)" },
+              { transform: "translateY(0)" }],
+             { duration: 3200 + i * 370, iterations: Infinity, easing: "ease-in-out" });
+  let drag = null;
+  el.addEventListener("pointerdown", e => {
+    drag = { dx: e.clientX - el.offsetLeft, dy: e.clientY - el.offsetTop, moved: false };
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const nx = e.clientX - drag.dx, ny = e.clientY - drag.dy;
+    if (Math.abs(nx - el.offsetLeft) + Math.abs(ny - el.offsetTop) > 4) drag.moved = true;
+    el.style.left = nx + "px"; el.style.top = ny + "px";
+  });
+  el.addEventListener("pointerup", () => { if (drag && !drag.moved) open(name, items); drag = null; });
+  sky.appendChild(el);
+});
+let identity = false, consent = false;
+function open(name, items) {
+  panel.style.display = "block";
+  const priv = (name === "Funding" || name === "Partners");
+  if (priv && !(identity && consent)) {
+    panel.innerHTML = `<h2>🔒 ${name} — private bubble</h2>
+      <p>Superposition held. Opening needs identity AND consent.
+      A relevance score never opens it.</p>
+      <button class="lockbtn ${identity ? "on" : ""}" id="bid">Identity</button>
+      <button class="lockbtn ${consent ? "on" : ""}" id="bcon">Consent</button>`;
+    document.getElementById("bid").onclick = () => { identity = !identity; open(name, items); };
+    document.getElementById("bcon").onclick = () => { consent = !consent; open(name, items); };
+    return;
+  }
+  panel.innerHTML = `<h2>${name}</h2><ul>` + items.map(
+    ([d, s, next]) => `<li><b>${d}</b> — ${s}<br><span class="next">Next: ${next}</span></li>`
+  ).join("") + "</ul>";
+}
+document.getElementById("voice").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  for (const [name, , , items] of CATS)
+    for (const item of items)
+      if (item[0].toLowerCase().includes(q) && q) return open(name, [item]);
+  panel.style.display = "block";
+  panel.innerHTML = "<h2>Not in the synthetic demo</h2><p>Try: Aurora, Grant, Mascot, Shop, Spring.</p>";
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 Jean-Francois Brisson (Spark AI NLP)
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "Holographic info bubbles: floating dossier categories with pulse deadlines and voice shortcuts, synthetic demo"
+type: software
+authors:
+  - family-names: "Brisson"
+    given-names: "Jean-François"
+    orcid: "https://orcid.org/0009-0000-9778-5374"
+    affiliation: "Spark AI NLP, Fredericton, New Brunswick, Canada"
+version: 1.0.0
+date-released: 2026-12-28
+license: AGPL-3.0-only
+abstract: >-
+  Concept package with synthetic demo data only: one floating glowing
+  bubble per dossier category (size = dossier count, pulse = approaching
+  deadline, tap = one next action with minutes, voice name shortcut pops
+  a dossier up). Includes a standalone playable HTML demo with invented
+  categories and dossiers, and a retrieval-time toy model with stated
+  assumptions (flat list 74.5 s vs 10 bubbles 20.9 s vs voice shortcut
+  7.9 s mean to find one of 327 dossiers; model, not measured human
+  data). The concept is public; the information it manages stays private
+  on the owner's machine. No personal dossiers, names, or dates are
+  included. Not a hologram or augmented-reality claim. Zero external
+  replication. No DOI yet.
+keywords:
+  - "information bubbles"
+  - "dossier management"
+  - "voice shortcut"
+  - "accessibility"
+  - "synthetic demo"
+  - "retrieval time model"
+  - "python"
